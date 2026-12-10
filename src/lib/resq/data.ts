@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { runToolFn } from "./resq.functions";
+import { accessOf, formatNumber, friendlyError, timeAgo } from "./access";
 
 function rows<T>(res: { data: T[] | null; error: { message: string } | null }): T[] {
   if (res.error) throw new Error(res.error.message);
@@ -137,19 +138,8 @@ export function useTool() {
   return { call, busy };
 }
 
-export function friendlyError(message: string): string {
-  if (/row-level security|permission denied|Not authorised/i.test(message)) return "Your role does not allow this action.";
-  return message;
-}
-
 export function rolesOf(snapshot: Snapshot, userId: string) {
-  const rows = snapshot.roles.filter((r) => r.user_id === userId);
-  const mine = rows.map((r) => r.role);
-  const isManager = mine.includes("emergency_manager");
-  const recipientCampId = rows.find((r) => r.role === "field_recipient")?.camp_id ?? null;
-  /** Mirrors the database rule: a manager confirms any delivery, a field recipient only for their assigned camp. */
-  const canConfirmFor = (campId: string | undefined) => isManager || (recipientCampId !== null && recipientCampId === campId);
-  return { roles: mine, isManager, canOperate: isManager || mine.includes("logistics_coordinator"), recipientCampId, canConfirmFor };
+  return accessOf(snapshot.roles, userId);
 }
 
 export const ROLE_LABEL: Record<string, string> = {
@@ -159,15 +149,4 @@ export const ROLE_LABEL: Record<string, string> = {
   observer: "Observer",
 };
 
-export function fmt(n: number | null | undefined, digits = 0): string {
-  return n === null || n === undefined ? "–" : n.toLocaleString("en-IN", { maximumFractionDigits: digits });
-}
-
-export function timeAgo(iso: string | null | undefined, now: number): string {
-  if (!iso || now === 0) return "";
-  const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.round(s / 60)}m ago`;
-  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
-  return `${Math.round(s / 86400)}d ago`;
-}
+export { friendlyError, timeAgo, formatNumber as fmt };

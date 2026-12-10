@@ -48,6 +48,7 @@ Signing up grants no role. An account becomes emergency manager only when its ve
 bun run lint              # code rules
 bun run typecheck         # type check
 bun run test              # offline rules: allocation, demand, risk, routes, fallbacks
+bun run test:coverage     # the same tests with a coverage report; fails below the floors in vitest.config.ts
 bun run test:integration  # live backend: roles, approval, stock, dispatch, confirmation, agents
 ```
 

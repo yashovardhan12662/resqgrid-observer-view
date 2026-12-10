@@ -14,6 +14,7 @@ Built on TanStack Start + Lovable Cloud (the brief's Python/FastAPI/LangGraph/OR
 - [x] Browser walkthrough of the nine demo steps as manager, and read-only check as observer
 
 - [x] Review against six parameters (code quality, security, efficiency, testing, accessibility, brief alignment): reference tables need a granted role; managers can remove access; field recipients confirm only for their assigned camp; role checks limited to the caller; tool-log input sanitised; accessibility scan clean except sideways-scrolling tables; README written
+- [x] Offline tests widened to 135 (edge cases for allocation, order packing, vehicles, what-if scenarios, weather alerts, road routes, roles, tool recording, workflow retries); coverage floors enforced and run in CI
 
 ## Open
 - [ ] Browser-local WebMCP tools (use-webmcp-tool) alongside the MCP server
