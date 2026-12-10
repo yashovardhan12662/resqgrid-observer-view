@@ -46,6 +46,7 @@ The first account becomes emergency manager. Every later account has no access u
 
 ```sh
 bun run lint              # code rules
+bun run typecheck         # type check
 bun run test              # offline rules: allocation, demand, risk, routes, fallbacks
 bun run test:integration  # live backend: roles, approval, stock, dispatch, confirmation, agents
 ```

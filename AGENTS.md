@@ -63,3 +63,4 @@ Common findings:
 - `has_role` answers only for the caller (`_user_id = auth.uid()`); never use it to look up another account. Why: role rows are private to their owner and operators.
 - Delivery confirmation by a field recipient is bound to `user_roles.camp_id`; the UI mirrors it with `canConfirmFor` from `rolesOf`. Why: a recipient must not close deliveries for other camps.
 - `is_simulated` on orders, routes, closures and incidents marks seeded rows that `reset_simulation` keeps; screens derive the "Simulated" label for new orders and deliveries from the camp. Why: flagging new rows would stop the reset from removing them.
+- CI (`.github/workflows/checks.yml`) runs `bun run lint` and `bun run typecheck` on every push; keep both scripts passing with a frozen lockfile and no secrets. Why: CI has no access to the backend.
