@@ -22,6 +22,27 @@
       "when": 1796884646839,
       "tag": "0002_restrict_reads_to_granted_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796887049044,
+      "tag": "0003_restrict_reference_reads_and_revoke_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796887564067,
+      "tag": "0004_bind_recipients_to_camps_and_own_role_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796887842784,
+      "tag": "0005_serialise_role_changes",
+      "breakpoints": true
     }
   ]
 }

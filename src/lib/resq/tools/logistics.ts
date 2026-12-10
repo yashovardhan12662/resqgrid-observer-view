@@ -224,7 +224,7 @@ export const confirmDelivery = tool({
   name: "confirm_delivery",
   title: "Confirm delivery",
   category: "Delivery monitoring",
-  description: "Record that supplies were received at the camp. Only an authorised recipient or emergency manager can confirm, only after the vehicle has arrived, and an evidence reference is required. The recipient is the signed-in caller.",
+  description: "Record that supplies were received at the camp. Only an emergency manager, or a field recipient assigned to the destination camp, can confirm, only after the vehicle has arrived, and an evidence reference is required. The recipient is the signed-in caller.",
   input: {
     delivery_id: zId,
     received_quantity: z.number().min(0),

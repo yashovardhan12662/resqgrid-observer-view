@@ -18,6 +18,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 const ROLES = ["emergency_manager", "logistics_coordinator", "field_recipient", "observer"] as const;
 type Role = (typeof ROLES)[number];
 const isRole = (v: string): v is Role => ROLES.some((r) => r === v);
+const REMOVE = "remove_access";
 
 function SettingsPage() {
   const { snapshot: s, isManager, user } = useOps();
@@ -53,10 +54,20 @@ function SettingsPage() {
   }
 
   async function setRole(userId: string, role: string) {
-    if (!isRole(role)) return;
-    const { error } = await supabase.rpc("set_user_role", { p_user_id: userId, p_role: role });
+    if (role !== REMOVE && !isRole(role)) return;
+    const { error } = role === REMOVE
+      ? await supabase.rpc("revoke_user_access", { p_user_id: userId })
+      : await supabase.rpc("set_user_role", { p_user_id: userId, p_role: role });
     if (error) return void toast.error(friendlyError(error.message));
-    toast.success("Role updated.");
+    toast.success(role === REMOVE ? "Access removed." : "Role updated.");
+    await queryClient.invalidateQueries({ queryKey: ["snapshot"] });
+  }
+
+  async function setCamp(userId: string, campId: string) {
+    if (!campId) return;
+    const { error } = await supabase.rpc("set_recipient_camp", { p_user_id: userId, p_camp_id: campId });
+    if (error) return void toast.error(friendlyError(error.message));
+    toast.success("Camp assigned.");
     await queryClient.invalidateQueries({ queryKey: ["snapshot"] });
   }
 
@@ -88,7 +99,7 @@ function SettingsPage() {
           </ul>
         </Panel>
       </div>
-      <Panel title="People and roles" description="New accounts have no access until an emergency manager grants a role here." className="mt-6">
+      <Panel title="People and roles" description="New accounts have no access until an emergency manager grants a role here. A manager can also remove a person's access again." className="mt-6">
         <DataTable
           rows={s.profiles}
           rowKey={(p) => p.id}
@@ -98,8 +109,17 @@ function SettingsPage() {
             { header: "Role", cell: (p) => {
               const role = s.roles.find((r) => r.user_id === p.id)?.role ?? "";
               return isManager ? (
-                <div className="w-56"><NativeSelect ariaLabel={`Role for ${p.display_name ?? p.email ?? "user"}`} value={role} onChange={(v) => setRole(p.id, v)}>{role === "" ? <option value="" disabled>No access yet</option> : null}{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</NativeSelect></div>
+                <div className="w-56"><NativeSelect ariaLabel={`Role for ${p.display_name ?? p.email ?? "user"}`} value={role} onChange={(v) => setRole(p.id, v)}>{role === "" ? <option value="" disabled>No access yet</option> : null}{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}{role === "" ? null : <option value={REMOVE}>Remove access</option>}</NativeSelect></div>
               ) : role === "" ? "No access yet" : (ROLE_LABEL[role] ?? role);
+            } },
+            { header: "Confirms deliveries for", cell: (p) => {
+              const row = s.roles.find((r) => r.user_id === p.id);
+              if (row?.role === "emergency_manager") return <span className="text-xs text-muted-foreground">Any camp</span>;
+              if (row?.role !== "field_recipient") return <span className="text-xs text-muted-foreground">–</span>;
+              const campName = s.camps.find((c) => c.id === row.camp_id)?.name ?? "No camp assigned";
+              return isManager ? (
+                <div className="w-56"><NativeSelect ariaLabel={`Camp for ${p.display_name ?? p.email ?? "user"}`} value={row.camp_id ?? ""} onChange={(v) => setCamp(p.id, v)}><option value="" disabled>No camp assigned</option>{s.camps.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect></div>
+              ) : campName;
             } },
           ]}
         />

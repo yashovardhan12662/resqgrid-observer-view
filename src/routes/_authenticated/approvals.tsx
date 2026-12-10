@@ -51,7 +51,7 @@ function ApprovalsPage() {
                 <h2 className="font-semibold">{source(a.order_id)} → {s.camps.find((c) => c.id === o?.camp_id)?.name ?? "–"}</h2>
                 {o ? <StatusBadge status={o.priority} label={`${o.priority} priority`} /> : null}
                 <StatusBadge status={o?.source_type === "supplier" ? "warning" : "info"} label={o?.source_type === "supplier" ? "Procurement · spends funds" : "Warehouse stock"} />
-                <SimBadge show={o?.is_simulated ?? false} />
+                <SimBadge show={Boolean(o && (o.is_simulated || s.camps.find((c) => c.id === o.camp_id)?.is_simulated))} />
                 <span className="ml-auto font-mono text-xs text-muted-foreground">{timeAgo(a.requested_at, now)}</span>
               </div>
               <div className="mt-3 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

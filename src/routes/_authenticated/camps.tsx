@@ -26,7 +26,7 @@ function CampsPage() {
               </div>
               <p className="mt-1 text-xs text-muted-foreground">{snapshot.areas.find((a) => a.id === c.area_id)?.name ?? "No area linked"}</p>
               <p className="mt-4 font-mono text-2xl">{fmt(c.population)} <span className="text-sm text-muted-foreground">/ {fmt(c.capacity)} people</span></p>
-              <div className="mt-2"><Meter value={occupancy} tone={occupancy > 0.9 ? "critical" : occupancy > 0.75 ? "warning" : "success"} /></div>
+              <div className="mt-2"><Meter value={occupancy} label={`Occupancy of ${c.name}`} tone={occupancy > 0.9 ? "critical" : occupancy > 0.75 ? "warning" : "success"} /></div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <StatusBadge status={c.priority >= 5 ? "critical" : c.priority >= 4 ? "high" : "medium"} label={`Priority ${c.priority}/5`} />
                 <StatusBadge status={c.status} />

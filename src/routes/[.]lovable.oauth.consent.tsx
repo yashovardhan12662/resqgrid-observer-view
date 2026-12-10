@@ -36,7 +36,7 @@ function scopeLabel(scope: string): string {
 
 function ConsentError({ error }: ErrorComponentProps) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="w-full max-w-md rounded-md border border-border bg-card p-8">
         <h1 className="text-lg font-semibold">This connection request could not be loaded</h1>
         <p className="mt-2 text-sm text-muted-foreground">{error instanceof Error ? error.message : "The request may have expired."} Start the connection again from your assistant.</p>
@@ -76,7 +76,7 @@ function Consent() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="w-full max-w-md rounded-md border border-border bg-card p-8">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">RESQGRID AI</p>
         <h1 className="mt-3 text-xl font-semibold tracking-tight">Connect {clientName} to RESQGRID AI</h1>

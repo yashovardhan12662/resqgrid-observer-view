@@ -64,16 +64,26 @@ export function useLiveSync() {
   const queryClient = useQueryClient();
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const refresh = () => {
+    // Changes arrive in bursts (one agent step writes many rows), so they are collected and applied once.
+    const stale = new Set<"operations" | "tools">();
+    const refresh = (kind: "operations" | "tools") => {
+      stale.add(kind);
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        void queryClient.invalidateQueries({ queryKey: ["snapshot"] });
-        void queryClient.invalidateQueries({ queryKey: ["logs"] });
+        if (stale.has("operations")) {
+          // Operational changes are audited, so the audit list is refreshed with them.
+          void queryClient.invalidateQueries({ queryKey: ["snapshot"] });
+          void queryClient.invalidateQueries({ queryKey: ["logs", "audit"] });
+        }
+        if (stale.has("tools")) void queryClient.invalidateQueries({ queryKey: ["logs", "tools"] });
+        stale.clear();
       }, 400);
     };
     let channel = supabase.channel(`resq-live-${Math.random().toString(36).slice(2)}`);
     for (const table of LIVE_TABLES) {
-      channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, refresh);
+      // Tool-log rows only feed the tool history; reloading every operational table for them would be wasted work.
+      const key = table === "mcp_tool_logs" ? "tools" : "operations";
+      channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, () => refresh(key));
     }
     channel.subscribe();
     return () => {
@@ -133,9 +143,13 @@ export function friendlyError(message: string): string {
 }
 
 export function rolesOf(snapshot: Snapshot, userId: string) {
-  const mine = snapshot.roles.filter((r) => r.user_id === userId).map((r) => r.role);
+  const rows = snapshot.roles.filter((r) => r.user_id === userId);
+  const mine = rows.map((r) => r.role);
   const isManager = mine.includes("emergency_manager");
-  return { roles: mine, isManager, canOperate: isManager || mine.includes("logistics_coordinator"), canConfirm: isManager || mine.includes("field_recipient") };
+  const recipientCampId = rows.find((r) => r.role === "field_recipient")?.camp_id ?? null;
+  /** Mirrors the database rule: a manager confirms any delivery, a field recipient only for their assigned camp. */
+  const canConfirmFor = (campId: string | undefined) => isManager || (recipientCampId !== null && recipientCampId === campId);
+  return { roles: mine, isManager, canOperate: isManager || mine.includes("logistics_coordinator"), recipientCampId, canConfirmFor };
 }
 
 export const ROLE_LABEL: Record<string, string> = {

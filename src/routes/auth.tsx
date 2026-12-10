@@ -59,7 +59,7 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm rounded-md border border-border bg-card p-8">
         <Link to="/" className="flex items-center gap-3">
           <img src="/favicon.svg" alt="" className="size-8" />
@@ -91,6 +91,6 @@ function AuthPage() {
         </div>
         {error ? <p role="alert" className="mt-4 text-sm text-destructive">{error}</p> : null}
       </div>
-    </div>
+    </main>
   );
 }

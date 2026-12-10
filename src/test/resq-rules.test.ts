@@ -5,6 +5,7 @@ import { deliveryPhase, deliveryProgress } from "@/lib/resq/delivery";
 import { hazardsOnRoute, haversineKm, pointAlong } from "@/lib/resq/geo";
 import { assignVehicles, buildOrders, optimizeAllocation } from "@/lib/resq/optimizer";
 import { assessRisk } from "@/lib/resq/risk";
+import { toJsonObject } from "@/lib/resq/tools/types";
 
 const water = { id: "water", name: "Drinking water", category: "water", unit: "litre", per_person_per_day: 3, per_person_once: 0 };
 const blankets = { id: "blanket", name: "Blankets", category: "shelter", unit: "piece", per_person_per_day: 0, per_person_once: 0.5 };
@@ -124,5 +125,15 @@ describe("current emergency", () => {
     const closed = { id: "old", status: "closed", severity: "critical", affected_population: 999999, created_at: "2025-01-01T00:00:00Z" };
     const all = [...camps, { disaster_id: "quake", status: "open" }, { disaster_id: "old", status: "open" }];
     expect(pickCurrentDisaster([flood, closed, quake], all)?.id).toBe("quake");
+  });
+});
+
+describe("tool input logging", () => {
+  it("drops keys that could reach an object's prototype", () => {
+    const hostile: unknown = JSON.parse('{"order_id":"x","__proto__":{"polluted":true},"nested":{"constructor":{"a":1},"ok":2}}');
+    const logged = toJsonObject(hostile);
+    expect(logged).toEqual({ order_id: "x", nested: { ok: 2 } });
+    expect(Object.getPrototypeOf(logged)).toBe(Object.prototype);
+    expect("polluted" in logged).toBe(false);
   });
 });

@@ -72,6 +72,8 @@ export function tool<S extends z.ZodRawShape>(def: {
   };
 }
 
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 /** Converts any value into plain JSON: dates become ISO strings, undefined and functions are dropped. */
 export function toJson(value: unknown): JsonValue {
   if (value === null || value === undefined) return null;
@@ -83,6 +85,8 @@ export function toJson(value: unknown): JsonValue {
   if (typeof value === "object") {
     const out: JsonObject = {};
     for (const [key, v] of Object.entries(value)) {
+      // Caller-supplied keys must never reach an object's prototype chain.
+      if (UNSAFE_KEYS.has(key)) continue;
       if (v !== undefined && typeof v !== "function") out[key] = toJson(v);
     }
     return out;

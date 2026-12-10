@@ -44,6 +44,9 @@ suite("RESQGRID platform against the live backend", () => {
     member = ctxFor(memberDb, config.memberId);
     const { error } = await managerDb.rpc("reset_simulation");
     if (error) throw new Error(`Could not reset the scenario: ${error.message}`);
+    // The second account must start without a role, whatever an earlier run left behind.
+    const cleared = await managerDb.rpc("revoke_user_access", { p_user_id: config.memberId });
+    if (cleared.error) throw new Error(`Could not clear the second account's role: ${cleared.error.message}`);
     await new Promise<void>((resolve, reject) => {
       managerDb
         .channel("itest-notifications")
@@ -63,6 +66,7 @@ suite("RESQGRID platform against the live backend", () => {
     mkdirSync("/tmp/resq-test", { recursive: true });
     writeFileSync("/tmp/resq-test/outputs.json", JSON.stringify({ outputs, events, called: [...called] }, null, 1));
     await managerDb.rpc("reset_simulation");
+    await managerDb.rpc("revoke_user_access", { p_user_id: config.memberId });
     await managerDb.removeAllChannels();
   });
 
@@ -78,7 +82,7 @@ suite("RESQGRID platform against the live backend", () => {
     });
 
     it("shows no operational data to a new account without a role", async () => {
-      for (const table of ["disasters", "relief_camps", "suppliers", "inventory", "relief_orders", "approvals", "deliveries", "user_roles"] as const) {
+      for (const table of ["disasters", "relief_camps", "suppliers", "inventory", "relief_orders", "approvals", "deliveries", "user_roles", "road_closures", "warehouses", "settings", "routes", "vehicles", "vehicle_locations", "products"] as const) {
         const { data, error } = await memberDb.from(table).select("id");
         expect(error, table).toBeNull();
         expect(data, table).toHaveLength(0);
@@ -97,6 +101,26 @@ suite("RESQGRID platform against the live backend", () => {
       await setRole("observer");
       const { data } = await memberDb.from("disasters").select("id");
       expect(data?.length).toBeGreaterThan(0);
+    });
+
+    it("lets only an emergency manager remove access, and never from the last manager", async () => {
+      const byMember = await memberDb.rpc("revoke_user_access", { p_user_id: manager.userId });
+      expect(byMember.error?.message).toMatch(/Only an emergency manager/);
+      const lastManager = await managerDb.rpc("revoke_user_access", { p_user_id: manager.userId });
+      expect(lastManager.error?.message).toMatch(/last emergency manager cannot be removed/);
+      const removed = await managerDb.rpc("revoke_user_access", { p_user_id: config.memberId });
+      expect(removed.error).toBeNull();
+      const { data } = await memberDb.from("disasters").select("id");
+      expect(data).toHaveLength(0);
+      const { data: audit } = await managerDb.from("audit_logs").select("id").eq("action", "role.removed").eq("entity_id", config.memberId);
+      expect(audit?.length).toBeGreaterThan(0);
+      await setRole("observer");
+    });
+
+    it("does not let one account look up another account's role", async () => {
+      const { data, error } = await memberDb.rpc("has_role", { _user_id: manager.userId, _role: "emergency_manager" });
+      expect(error).toBeNull();
+      expect(data).toBe(false);
     });
 
     it("keeps an observer read-only", async () => {
@@ -325,8 +349,17 @@ suite("RESQGRID platform against the live backend", () => {
       await setRole("observer");
       expect(await refused(member, "confirm_delivery", { delivery_id: deliveryId, received_quantity: 10, evidence_reference: "itest" })).toMatch(/Only an authorised recipient/);
       await setRole("field_recipient");
+      expect(await refused(member, "confirm_delivery", { delivery_id: deliveryId, received_quantity: 10, evidence_reference: "itest" })).toMatch(/recipient for this camp/);
+      const { data: delivery } = await managerDb.from("deliveries").select("relief_orders(camp_id)").eq("id", deliveryId).single();
+      const campId = delivery?.relief_orders.camp_id ?? "";
+      const otherCamp = SEED.camps.find((c) => c !== campId) ?? "";
+      expect((await memberDb.rpc("set_recipient_camp", { p_user_id: config.memberId, p_camp_id: campId })).error?.message).toMatch(/Only an emergency manager/);
+      expect((await managerDb.rpc("set_recipient_camp", { p_user_id: config.memberId, p_camp_id: otherCamp })).error).toBeNull();
+      expect(await refused(member, "confirm_delivery", { delivery_id: deliveryId, received_quantity: 10, evidence_reference: "itest" })).toMatch(/recipient for this camp/);
+      expect((await managerDb.rpc("set_recipient_camp", { p_user_id: config.memberId, p_camp_id: campId })).error).toBeNull();
       const early = await until(() => ok(manager, "track_delivery", { delivery_id: deliveryId }), (t) => text(t["delivery_status"]) !== "in_transit", 1);
-      if (text(early["delivery_status"]) === "in_transit") {
+      // Only while the vehicle is clearly still on the road, so the check cannot race the arrival.
+      if (text(early["delivery_status"]) === "in_transit" && Number(early["route_progress"]) < 0.5) {
         expect(await refused(member, "confirm_delivery", { delivery_id: deliveryId, received_quantity: 10, evidence_reference: "itest" })).toMatch(/not arrived/);
       }
       const arrived = await until(() => ok(manager, "track_delivery", { delivery_id: deliveryId }), (t) => text(t["delivery_status"]).startsWith("arrived"), 240_000);

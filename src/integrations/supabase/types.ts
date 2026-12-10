@@ -1200,22 +1200,33 @@ export type Database = {
       }
       user_roles: {
         Row: {
+          camp_id: string | null
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          camp_id?: string | null
           id?: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
+          camp_id?: string | null
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_camp_id_fkey"
+            columns: ["camp_id"]
+            isOneToOne: false
+            referencedRelation: "relief_camps"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       vehicle_locations: {
         Row: {
@@ -1483,6 +1494,11 @@ export type Database = {
         Returns: Json
       }
       reset_simulation: { Args: Record<PropertyKey, never>; Returns: undefined }
+      revoke_user_access: { Args: { p_user_id: string }; Returns: undefined }
+      set_recipient_camp: {
+        Args: { p_camp_id: string; p_user_id: string }
+        Returns: undefined
+      }
       set_user_role: {
         Args: {
           p_role: Database["public"]["Enums"]["app_role"]

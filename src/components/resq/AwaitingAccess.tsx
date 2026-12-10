@@ -24,7 +24,7 @@ export function AwaitingAccess({ email }: { email: string }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
+    <main className="flex min-h-dvh items-center justify-center bg-background px-4 text-foreground">
       <div className="w-full max-w-md rounded-md border border-border bg-card p-8">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal">Access pending</p>
         <h1 className="mt-3 text-xl font-semibold tracking-tight">Waiting for an emergency manager</h1>
@@ -36,6 +36,6 @@ export function AwaitingAccess({ email }: { email: string }) {
           <Button variant="outline" onClick={signOut}>Sign out</Button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

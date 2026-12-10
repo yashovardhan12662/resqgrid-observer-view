@@ -41,5 +41,5 @@ function LayoutNotFound() {
 }
 
 function LayoutPending() {
-  return <div className="flex min-h-screen items-center justify-center bg-background font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Loading operations…</div>;
+  return <div className="flex min-h-dvh items-center justify-center bg-background font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Loading operations…</div>;
 }

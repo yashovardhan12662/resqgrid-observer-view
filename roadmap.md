@@ -13,6 +13,8 @@ Built on TanStack Start + Lovable Cloud (the brief's Python/FastAPI/LangGraph/OR
 - [x] Integration tests (`bun run test:integration`, see src/test/integration/README.md): all 30 tools, roles, approval, stock, dispatch, confirmation, audit trail, live updates, seven-agent run
 - [x] Browser walkthrough of the nine demo steps as manager, and read-only check as observer
 
+- [x] Review against six parameters (code quality, security, efficiency, testing, accessibility, brief alignment): reference tables need a granted role; managers can remove access; field recipients confirm only for their assigned camp; role checks limited to the caller; tool-log input sanitised; accessibility scan clean except sideways-scrolling tables; README written
+
 ## Open
 - [ ] Browser-local WebMCP tools (use-webmcp-tool) alongside the MCP server
 - [ ] Agents follow a fixed tool plan per step; a model-driven tool-choosing loop is not built
@@ -20,7 +22,5 @@ Built on TanStack Start + Lovable Cloud (the brief's Python/FastAPI/LangGraph/OR
 - [ ] MCP resources and prompts are served as tools (the SDK exposes tools only)
 - [ ] No PostGIS: coordinates are lat/lng columns with distance maths in code
 - [ ] MCP endpoint and OAuth consent flow not exercised end to end (needs the published app); field recipient not exercised in the browser, only in the integration tests
-- [ ] A manager can change a person's role but cannot remove their access again
-- [ ] Deliveries and orders created during the simulated scenario carry no "Simulated" badge (seeded ones do)
-- [ ] No independent code review was run
-- [ ] API rate limiting, notification provider adapter, Docker/README/docs deliverables
+- [ ] Wide tables and result boxes that scroll sideways cannot be scrolled by keyboard in Safari (the lint rules forbid making a plain container focusable)
+- [ ] Notification provider adapter and Docker deliverables (Docker cannot run here); API rate limiting is not built

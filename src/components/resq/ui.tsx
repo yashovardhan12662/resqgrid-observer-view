@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -92,7 +93,7 @@ export function DataTable<T>({ rows, columns, rowKey, empty }: { rows: readonly 
         <thead>
           <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider whitespace-nowrap text-muted-foreground">
             {columns.map((c, i) => (
-              <th key={`${c.header}-${i}`} className={cn("px-4 py-2 font-medium", c.align === "right" && "text-right")}>{c.header}</th>
+              <th key={`${c.header}-${i}`} scope="col" className={cn("px-4 py-2 font-medium", c.align === "right" && "text-right")}>{c.header === "" ? <span className="sr-only">Details</span> : c.header}</th>
             ))}
           </tr>
         </thead>
@@ -133,10 +134,10 @@ export function NativeSelect({ value, onChange, children, ariaLabel }: { value: 
   );
 }
 
-export function Meter({ value, tone = "info" }: { value: number; tone?: "info" | "warning" | "critical" | "success" }) {
+export function Meter({ value, label, tone = "info" }: { value: number; label: string; tone?: "info" | "warning" | "critical" | "success" }) {
   const color = { info: "bg-info", warning: "bg-warning", critical: "bg-destructive", success: "bg-success" }[tone];
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={label} aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
       <div className={cn("h-full rounded-full transition-[width] duration-700", color)} style={{ width: `${Math.min(100, Math.max(0, value * 100))}%` }} />
     </div>
   );
@@ -148,10 +149,10 @@ export function JsonBlock({ value }: { value: unknown }) {
 
 export function RouteError({ message }: { message: string }) {
   return (
-    <div className="mx-auto max-w-md py-24 text-center">
+    <div role="alert" className="mx-auto max-w-md py-24 text-center">
       <h1 className="text-lg font-semibold">This page could not load</h1>
       <p className="mt-2 text-sm text-muted-foreground">{message}</p>
-      <a href="/dashboard" className="mt-6 inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Back to the command centre</a>
+      <Link to="/dashboard" className="mt-6 inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">Back to the command centre</Link>
     </div>
   );
 }

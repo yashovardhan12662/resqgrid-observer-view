@@ -58,7 +58,7 @@ export default function LiveMap({ snapshot, disasterId, extraRoutes = [], height
           </label>
         ))}
       </div>
-      <div className="overflow-hidden rounded-md border border-border" style={{ height }}>
+      <div role="region" aria-label="Map of the emergency area. Every item on it is also listed on the Disasters, Relief Camps, Suppliers, Fleet and Routes pages." className="overflow-hidden rounded-md border border-border" style={{ height }}>
         <MapContainer key={focus?.id ?? "none"} center={center} zoom={12} scrollWheelZoom className="size-full">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -86,26 +86,26 @@ export default function LiveMap({ snapshot, disasterId, extraRoutes = [], height
             </Polyline>
           ))}
           {visible.disasters && disasters.map((d) => (
-            <Marker key={d.id} position={[d.lat, d.lng]} icon={icons["disasters"] ?? icon("D", "red")}>
+            <Marker key={d.id} title={`Disaster: ${d.name}`} alt={`Disaster: ${d.name}`} position={[d.lat, d.lng]} icon={icons["disasters"] ?? icon("D", "red")}>
               <Popup>
                 <strong>{d.name}</strong><br />{d.disaster_type} · severity {d.severity}<br />Affected: {fmt(d.affected_population)} people<br />{d.is_simulated ? <em>Simulated event</em> : `Source: ${d.source}`}
               </Popup>
             </Marker>
           ))}
           {visible.camps && inScope(snapshot.camps).map((c) => (
-            <Marker key={c.id} position={[c.lat, c.lng]} icon={icons["camps"] ?? icon("C", "green")}>
+            <Marker key={c.id} title={`Relief camp: ${c.name}`} alt={`Relief camp: ${c.name}`} position={[c.lat, c.lng]} icon={icons["camps"] ?? icon("C", "green")}>
               <Popup>
                 <strong>{c.name}</strong><br />{fmt(c.population)} of {fmt(c.capacity)} people<br />Priority {c.priority}/5 · {c.status}<br />Open requests: {snapshot.requests.filter((r) => r.camp_id === c.id && r.status === "open").length}
               </Popup>
             </Marker>
           ))}
           {visible.hospitals && snapshot.hospitals.map((h) => (
-            <Marker key={h.id} position={[h.lat, h.lng]} icon={icons["hospitals"] ?? icon("H", "white")}>
+            <Marker key={h.id} title={`Hospital: ${h.name}`} alt={`Hospital: ${h.name}`} position={[h.lat, h.lng]} icon={icons["hospitals"] ?? icon("H", "white")}>
               <Popup><strong>{h.name}</strong><br />{h.note}</Popup>
             </Marker>
           ))}
           {visible.warehouses && snapshot.warehouses.map((w) => (
-            <Marker key={w.id} position={[w.lat, w.lng]} icon={icons["warehouses"] ?? icon("W", "blue")}>
+            <Marker key={w.id} title={`Warehouse: ${w.name}`} alt={`Warehouse: ${w.name}`} position={[w.lat, w.lng]} icon={icons["warehouses"] ?? icon("W", "blue")}>
               <Popup>
                 <strong>{w.name}</strong>{w.is_simulated ? <><br /><em>Simulated warehouse</em></> : null}
                 {snapshot.inventory.filter((i) => i.warehouse_id === w.id).map((i) => (
@@ -115,12 +115,12 @@ export default function LiveMap({ snapshot, disasterId, extraRoutes = [], height
             </Marker>
           ))}
           {visible.suppliers && snapshot.suppliers.map((s) => (
-            <Marker key={s.id} position={[s.lat, s.lng]} icon={icons["suppliers"] ?? icon("S", "teal")}>
+            <Marker key={s.id} title={`Supplier: ${s.name}`} alt={`Supplier: ${s.name}`} position={[s.lat, s.lng]} icon={icons["suppliers"] ?? icon("S", "teal")}>
               <Popup><strong>{s.name}</strong><br />{s.operating_status} · {s.verification_status}<br />Reliability {s.reliability}</Popup>
             </Marker>
           ))}
           {visible.closures && snapshot.closures.filter((c) => c.active).map((c) => (
-            <Marker key={c.id} position={[c.lat, c.lng]} icon={icons["closures"] ?? icon("✕", "red")}>
+            <Marker key={c.id} title={`Blocked road: ${c.name}`} alt={`Blocked road: ${c.name}`} position={[c.lat, c.lng]} icon={icons["closures"] ?? icon("✕", "red")}>
               <Popup><strong>{c.name}</strong><br />{c.reason}<br />Source: {c.source}</Popup>
             </Marker>
           ))}
@@ -130,7 +130,7 @@ export default function LiveMap({ snapshot, disasterId, extraRoutes = [], height
             const pos = d && now > 0 ? deliveryPosition(d, route?.geometry, now) : null;
             const phase = d && now > 0 ? deliveryPhase(d, now) : null;
             return (
-              <Marker key={v.id} position={pos ?? [v.lat, v.lng]} icon={icons["vehicles"] ?? icon("V", "orange")} zIndexOffset={d ? 500 : 0}>
+              <Marker key={v.id} title={`Vehicle: ${v.name}`} alt={`Vehicle: ${v.name}`} position={pos ?? [v.lat, v.lng]} icon={icons["vehicles"] ?? icon("V", "orange")} zIndexOffset={d ? 500 : 0}>
                 <Popup>
                   <strong>{v.name}</strong><br />{v.vehicle_type.replace("_", " ")} · {fmt(v.capacity_kg)} kg<br />Status: {phase ? phase.replace("_", " ") : v.status.replace("_", " ")}<br /><em>{d ? "Simulated GPS along the planned route" : "Last recorded position"}</em>
                 </Popup>

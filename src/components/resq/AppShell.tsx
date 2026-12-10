@@ -51,8 +51,9 @@ export function AppShell({ user, children }: { user: { id: string; email: string
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="border-b border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-r lg:border-b-0">
+    <div className="min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[2000] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground">Skip to main content</a>
+      <aside className="border-b border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between gap-3 px-4 py-4">
           <Link to="/dashboard" className="flex items-center gap-2.5">
             <img src="/favicon.svg" alt="" className="size-7" />
@@ -70,28 +71,30 @@ export function AppShell({ user, children }: { user: { id: string; email: string
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="flex shrink-0 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                  className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm lg:min-h-0 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                   activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground font-medium border-l-2 border-primary" }}
                 >
                   <item.icon className="size-4 shrink-0" aria-hidden="true" />
                   <span className="whitespace-nowrap">{item.label}</span>
                   {item.to === "/approvals" && pending > 0 ? (
-                    <span className="ml-auto rounded-sm bg-primary px-1.5 font-mono text-[10px] font-semibold text-primary-foreground">{pending}</span>
+                    <span className="ml-auto rounded-sm bg-primary px-1.5 font-mono text-[10px] font-semibold text-primary-foreground">{pending}<span className="sr-only"> waiting for approval</span></span>
                   ) : null}
                 </Link>
               ))}
             </div>
           ))}
         </nav>
-        <div className="hidden border-t border-sidebar-border px-4 py-3 lg:block">
+        <div className="flex items-center justify-between gap-3 border-t border-sidebar-border px-4 py-2 lg:block lg:py-3">
+          <div className="min-w-0">
           <p className="truncate text-xs">{user.email}</p>
           <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-primary">{roles.map((r) => ROLE_LABEL[r] ?? r).join(", ") || "No role"}</p>
-          <button type="button" onClick={signOut} className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+          </div>
+          <button type="button" onClick={signOut} className="flex min-h-11 shrink-0 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground lg:mt-2 lg:min-h-0">
             <LogOut className="size-3.5" aria-hidden="true" /> Sign out
           </button>
         </div>
       </aside>
-      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+      <main id="main-content" tabIndex={-1} className="min-w-0 px-4 py-6 outline-hidden sm:px-6 lg:px-8">{children}</main>
     </div>
   );
 }

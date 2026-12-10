@@ -60,3 +60,6 @@ Common findings:
 - Read policies use `current_has_access()` (any granted role); logs, profiles and role rows use `current_can_operate()` or the caller's own row. Sign-up grants no role except to the first account. Why: signing up alone must not expose operational data.
 - The emergency every screen works on comes from `pickCurrentDisaster` (`src/lib/resq/current.ts`). Why: registering another emergency must not pull the command centre away from the one with camps.
 - Tests that need the live backend are `*.itest.ts` under `src/test/integration/`, run by `bun run test:integration` with its own config; `bun run test` stays offline. Why: they need signed-in accounts and change scenario data.
+- `has_role` answers only for the caller (`_user_id = auth.uid()`); never use it to look up another account. Why: role rows are private to their owner and operators.
+- Delivery confirmation by a field recipient is bound to `user_roles.camp_id`; the UI mirrors it with `canConfirmFor` from `rolesOf`. Why: a recipient must not close deliveries for other camps.
+- `is_simulated` on orders, routes, closures and incidents marks seeded rows that `reset_simulation` keeps; screens derive the "Simulated" label for new orders and deliveries from the camp. Why: flagging new rows would stop the reset from removing them.
