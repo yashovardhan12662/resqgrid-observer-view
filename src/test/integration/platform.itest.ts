@@ -298,9 +298,9 @@ suite("RESQGRID platform against the live backend", () => {
     });
 
     it("blocks direct reservations above the threshold and beyond available stock", async () => {
-      const big = await ok(manager, "create_relief_order", { warehouse_id: SEED.warehouses[1], destination_camp_id: SEED.camps[2], items: [{ product_id: SEED.food, quantity: 5 }], delivery_priority: "low" });
+      const big = await ok(manager, "create_relief_order", { warehouse_id: SEED.warehouses[1], destination_camp_id: SEED.camps[2], items: [{ product_id: SEED.food, quantity: 5 }, { product_id: SEED.water, quantity: 1 }], delivery_priority: "low" });
       const bigId = text(big["order_id"]);
-      expect(await refused(manager, "reserve_inventory", { warehouse_id: SEED.warehouses[1], resource_id: SEED.food, quantity: 100000, relief_order_id: bigId })).toMatch(/Approval required|Insufficient stock/);
+      expect(await refused(manager, "reserve_inventory", { warehouse_id: SEED.warehouses[1], resource_id: SEED.food, quantity: 100000, relief_order_id: bigId })).toMatch(/exceeds ordered quantity/);
       const small = await run(manager, "reserve_inventory", { warehouse_id: SEED.warehouses[1], resource_id: SEED.water, quantity: 1, relief_order_id: bigId });
       expect(Number(small["reserved_quantity"])).toBe(1);
       expect(await refused(manager, "reserve_inventory", { warehouse_id: SEED.warehouses[1], resource_id: SEED.water, quantity: 0.0001, relief_order_id: SEED.camps[0] })).toMatch(/not found/i);

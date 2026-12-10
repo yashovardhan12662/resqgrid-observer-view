@@ -67,3 +67,4 @@ Common findings:
 - Settings change only through `public.update_settings` (manager-only, range-checked, audited); the table has no update grant. The auto-reserve limit has a database ceiling and `reserve_inventory` sums an unapproved order's reservations against it. Why: no one may raise or split their way past approval.
 - Reading your own `audit_logs` / `mcp_tool_logs` rows also requires `current_has_access()`. Why: removing access must cut off history at once.
 - Supplier-detail tool history stores only supplier identifiers and a redaction marker, enforced in the registry and a database trigger. Why: shared diagnostics must not retain supplier contact details, including legacy previews.
+- Stock reservations must match the order source and listed product, remain within its cumulative ordered quantity, and stop after dispatch; enforce this under the order row lock in `reserve_inventory`. Why: approval must never allow excess stock to be withheld from other camps.

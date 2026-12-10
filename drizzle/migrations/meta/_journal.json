@@ -71,6 +71,13 @@
       "when": 1796893827569,
       "tag": "0009_redact_supplier_details_tool_history",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796894555139,
+      "tag": "0010_bind_reservations_to_order_items_and_source",
+      "breakpoints": true
     }
   ]
 }
