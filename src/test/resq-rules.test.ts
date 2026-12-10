@@ -1,3 +1,4 @@
+import { AUDIT_CSV_HEADER, auditCsv, csvCell } from "@/lib/resq/audit-csv";
 import { pickCurrentDisaster } from "@/lib/resq/current";
 import { describe, expect, it } from "vitest";
 import { calculateDemand, forecastDemand } from "@/lib/resq/demand";
@@ -135,5 +136,30 @@ describe("tool input logging", () => {
     expect(logged).toEqual({ order_id: "x", nested: { ok: 2 } });
     expect(Object.getPrototypeOf(logged)).toBe(Object.prototype);
     expect("polluted" in logged).toBe(false);
+  });
+});
+
+describe("audit trail export", () => {
+  const row = { id: "a1", created_at: "2026-12-10T08:00:00+05:30", action: "order.approved", actor_id: "u1", actor_label: null, entity_type: "relief_order", entity_id: "o1", details: { note: 'ok, "urgent"' } };
+
+  it("writes one line per record with the person's name, email and UTC time", () => {
+    const csv = auditCsv([row], [{ id: "u1", display_name: "Asha Rao", email: "asha@example.org" }]);
+    const lines = csv.replace("\uFEFF", "").trimEnd().split("\r\n");
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toBe(AUDIT_CSV_HEADER.join(","));
+    expect(lines[1]).toBe('2026-12-10T02:30:00.000Z,order.approved,Asha Rao,asha@example.org,u1,relief_order,o1,"{""note"":""ok, \\""urgent\\""""}",a1');
+  });
+
+  it("falls back to the recorded label when the account is not visible", () => {
+    const csv = auditCsv([{ ...row, actor_id: null, actor_label: "agent:monitoring" }], []);
+    expect(csv).toContain("order.approved,agent:monitoring,,,relief_order");
+  });
+
+  it("stops a spreadsheet from running typed text as a formula", () => {
+    expect(csvCell("=HYPERLINK(1)")).toBe(`"'=HYPERLINK(1)"`);
+    expect(csvCell("@cmd")).toBe(`"'@cmd"`);
+    expect(csvCell("-2")).toBe(`"'-2"`);
+    expect(csvCell("plain")).toBe("plain");
+    expect(csvCell("a,b")).toBe('"a,b"');
   });
 });

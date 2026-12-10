@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AuditExport } from "@/components/resq/AuditExport";
 import { useOps } from "@/components/resq/me";
 import { DataTable, PageHeader, Panel, StatCard } from "@/components/resq/ui";
 import { auditLogsQuery, fmt, timeAgo, toolLogsQuery, useNow } from "@/lib/resq/data";
@@ -36,7 +37,7 @@ function Chart({ data }: { data: { name: string; value: number }[] }) {
 }
 
 function AnalyticsPage() {
-  const { snapshot: s } = useOps();
+  const { snapshot: s, user } = useOps();
   const tools = useSuspenseQuery(toolLogsQuery).data;
   const audit = useSuspenseQuery(auditLogsQuery).data;
   const now = useNow(15000);
@@ -59,7 +60,7 @@ function AnalyticsPage() {
         <Panel title="Tool calls by tool"><Chart data={count(tools, (t) => t.tool_name)} /></Panel>
         <Panel title="Resource requests by status"><Chart data={count(s.requests, (r) => r.status)} /></Panel>
       </div>
-      <Panel title="Audit trail" description="Last 150 records. Entries cannot be edited or deleted from the app." className="mt-6">
+      <Panel title="Audit trail" description="Last 150 records shown; the export holds every record you are allowed to see. Entries cannot be edited or deleted from the app." className="mt-6" actions={<AuditExport people={s.profiles} userId={user.id} />}>
         <DataTable
           rows={audit}
           rowKey={(a) => a.id}
