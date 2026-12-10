@@ -66,3 +66,4 @@ Common findings:
 - CI (`.github/workflows/checks.yml`) runs `bun run lint` and `bun run typecheck` on every push; keep both scripts passing with a frozen lockfile and no secrets. Why: CI has no access to the backend.
 - Settings change only through `public.update_settings` (manager-only, range-checked, audited); the table has no update grant. The auto-reserve limit has a database ceiling and `reserve_inventory` sums an unapproved order's reservations against it. Why: no one may raise or split their way past approval.
 - Reading your own `audit_logs` / `mcp_tool_logs` rows also requires `current_has_access()`. Why: removing access must cut off history at once.
+- Supplier-detail tool history stores only supplier identifiers and a redaction marker, enforced in the registry and a database trigger. Why: shared diagnostics must not retain supplier contact details, including legacy previews.

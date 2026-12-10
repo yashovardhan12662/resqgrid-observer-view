@@ -64,6 +64,13 @@
       "when": 1796892607568,
       "tag": "0008_manager_role_by_named_email_only",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796893827569,
+      "tag": "0009_redact_supplier_details_tool_history",
+      "breakpoints": true
     }
   ]
 }
