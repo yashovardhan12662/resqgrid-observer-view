@@ -214,3 +214,15 @@
 .resq-path-signal { stroke: var(--color-signal); fill: var(--color-signal); }
 .resq-path-success { stroke: var(--color-success); fill: var(--color-success); }
 .resq-path-muted { stroke: var(--color-muted-foreground); fill: var(--color-muted-foreground); }
+
+/* Lines (routes) are stroked only; the shape classes above also fill. */
+.resq-line-danger { stroke: var(--color-destructive); fill: none; }
+.resq-line-warning { stroke: var(--color-warning); fill: none; }
+.resq-line-info { stroke: var(--color-info); fill: none; }
+.resq-line-signal { stroke: var(--color-signal); fill: none; }
+.resq-line-muted { stroke: var(--color-muted-foreground); fill: none; }
+
+/* OpenStreetMap tiles are light; this turns them into a dark base map. */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(185deg) brightness(0.9) contrast(0.85) saturate(0.35);
+}

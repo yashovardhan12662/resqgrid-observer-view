@@ -16,8 +16,11 @@ export function WorkflowPanel({ snapshot, canOperate, disasterId, compact = fals
   const queryClient = useQueryClient();
   const [working, setWorking] = useState(false);
   const stop = useRef(false);
-  useEffect(() => () => {
-    stop.current = true;
+  useEffect(() => {
+    stop.current = false;
+    return () => {
+      stop.current = true;
+    };
   }, []);
 
   const run = snapshot.runs.find((r) => !disasterId || r.disaster_id === disasterId);

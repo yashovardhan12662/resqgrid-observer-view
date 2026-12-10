@@ -60,8 +60,8 @@ export default function LiveMap({ snapshot, disasterId, extraRoutes = [], height
       <div className="overflow-hidden rounded-md border border-border" style={{ height }}>
         <MapContainer key={focus?.id ?? "none"} center={center} zoom={12} scrollWheelZoom className="size-full">
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-            url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           {visible.areas && inScope(snapshot.areas).map((a) => (
             <Circle key={a.id} center={[a.lat, a.lng]} radius={a.radius_km * 1000} pathOptions={{ className: a.risk_level === "critical" ? "resq-path-danger" : "resq-path-warning", weight: 1, fillOpacity: 0.18 }}>
@@ -77,10 +77,10 @@ export default function LiveMap({ snapshot, disasterId, extraRoutes = [], height
             const route = snapshot.routes.find((r) => r.id === d.route_id);
             const geometry = parseGeometry(route?.geometry);
             if (geometry.length < 2) return null;
-            return <Polyline key={d.id} positions={geometry} pathOptions={{ className: d.status === "blocked" ? "resq-path-danger" : "resq-path-info", weight: 3, opacity: 0.85, fill: false, ...(d.status === "blocked" ? { dashArray: "6 6" } : {}) }} />;
+            return <Polyline key={d.id} positions={geometry} pathOptions={{ className: d.status === "blocked" ? "resq-line-danger" : "resq-line-info", weight: 3, opacity: 0.85, fill: false, ...(d.status === "blocked" ? { dashArray: "6 6" } : {}) }} />;
           })}
           {extraRoutes.map((r) => (
-            <Polyline key={r.id} positions={r.geometry} pathOptions={{ className: `resq-path-${r.tone}`, weight: 4, opacity: 0.9, fill: false }}>
+            <Polyline key={r.id} positions={r.geometry} pathOptions={{ className: `resq-line-${r.tone}`, weight: 4, opacity: 0.9, fill: false }}>
               <Popup>{r.label}</Popup>
             </Polyline>
           ))}

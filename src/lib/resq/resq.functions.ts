@@ -17,7 +17,7 @@ export const runToolFn = createServerFn({ method: "POST" })
 
 export const startWorkflowFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ disasterId: z.string().uuid(), mode: z.enum(["full", "monitor"]) }).parse(d))
+  .inputValidator((d) => z.object({ disasterId: z.guid(), mode: z.enum(["full", "monitor"]) }).parse(d))
   .handler(async ({ data, context }) => {
     try {
       return { ok: true as const, runId: await startRun(context.supabase, context.userId, data.disasterId, data.mode) };
@@ -28,7 +28,7 @@ export const startWorkflowFn = createServerFn({ method: "POST" })
 
 export const advanceWorkflowFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ runId: z.string().uuid() }).parse(d))
+  .inputValidator((d) => z.object({ runId: z.guid() }).parse(d))
   .handler(async ({ data, context }) => {
     try {
       return { ok: true as const, ...(await advanceRun(context.supabase, context.userId, data.runId)) };

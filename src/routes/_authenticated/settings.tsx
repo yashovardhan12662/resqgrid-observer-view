@@ -45,6 +45,13 @@ function SettingsPage() {
     await queryClient.invalidateQueries({ queryKey: ["snapshot"] });
   }
 
+  async function resetScenario() {
+    const { error } = await supabase.rpc("reset_simulation");
+    if (error) return void toast.error(friendlyError(error.message));
+    toast.success("Simulated scenario reset.");
+    await queryClient.invalidateQueries();
+  }
+
   async function setRole(userId: string, role: string) {
     if (!isRole(role)) return;
     const { error } = await supabase.rpc("set_user_role", { p_user_id: userId, p_role: role });
@@ -64,7 +71,13 @@ function SettingsPage() {
             <Field label="Planning horizon (days)" hint="Days of supply each agent run plans for."><Input disabled={!isManager} inputMode="numeric" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} /></Field>
             <Field label="Simulation speed (×)" hint="How much faster than real time simulated vehicles move."><Input disabled={!isManager} inputMode="numeric" value={form.speed} onChange={(e) => setForm({ ...form, speed: e.target.value })} /></Field>
           </div>
-          {isManager ? <Button className="mt-4" onClick={save}>Save settings</Button> : null}
+          {isManager ? (
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Button onClick={save}>Save settings</Button>
+              <Button variant="outline" onClick={resetScenario}>Reset simulated scenario</Button>
+            </div>
+          ) : null}
+          {isManager ? <p className="mt-2 text-xs text-muted-foreground">Resetting removes orders, deliveries, agent runs and closures created while trying the app, and restores stock and vehicles. The audit trail is kept.</p> : null}
         </Panel>
         <Panel title="Connect an assistant (MCP)" description="External assistants connect to the MCP server and sign in through this app. They act as the signed-in person, with that person's role.">
           <Field label="Server address"><Input readOnly value={endpoint} className="font-mono text-xs" /></Field>

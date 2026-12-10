@@ -103,7 +103,8 @@ export function unwrap<T>(res: { data: T; error: { message: string } | null }): 
   return res.data;
 }
 
-export const zId = z.string().uuid();
+// Any 8-4-4-4-12 hex id: the seeded scenario ids are not RFC-versioned UUIDs.
+export const zId = z.guid();
 export const zPoint = z.object({
   lat: z.number().min(-90).max(90).describe("Latitude in degrees."),
   lng: z.number().min(-180).max(180).describe("Longitude in degrees."),

@@ -88,9 +88,9 @@ export function DataTable<T>({ rows, columns, rowKey, empty }: { rows: readonly 
   if (rows.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">{empty}</p>;
   return (
     <div className="-mx-4 overflow-x-auto">
-      <table className="w-full min-w-max text-sm">
+      <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+          <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider whitespace-nowrap text-muted-foreground">
             {columns.map((c, i) => (
               <th key={`${c.header}-${i}`} className={cn("px-4 py-2 font-medium", c.align === "right" && "text-right")}>{c.header}</th>
             ))}

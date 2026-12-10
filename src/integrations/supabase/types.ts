@@ -513,6 +513,7 @@ export type Database = {
       }
       inventory: {
         Row: {
+          baseline_quantity: number | null
           expiry_date: string | null
           id: string
           is_simulated: boolean
@@ -526,6 +527,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          baseline_quantity?: number | null
           expiry_date?: string | null
           id?: string
           is_simulated?: boolean
@@ -538,6 +540,7 @@ export type Database = {
           warehouse_id?: string | null
         }
         Update: {
+          baseline_quantity?: number | null
           expiry_date?: string | null
           id?: string
           is_simulated?: boolean
@@ -1478,6 +1481,7 @@ export type Database = {
         Args: { p_inventory_id: string; p_order_id: string; p_quantity: number }
         Returns: Json
       }
+      reset_simulation: { Args: Record<PropertyKey, never>; Returns: undefined }
       set_user_role: {
         Args: {
           p_role: Database["public"]["Enums"]["app_role"]
