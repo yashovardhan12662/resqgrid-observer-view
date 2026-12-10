@@ -45,3 +45,15 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## RESQGRID architecture rules
+
+- All platform capabilities are tools in `src/lib/resq/tools/` (registered in `registry.ts`). Agents, the MCP server and UI actions call them through `invokeTool`, which logs every call. Why: one audited path for every operation.
+- Money, stock, dispatch, approval and delivery-confirmation rules live in Postgres SECURITY DEFINER functions, not in TypeScript. Tables behind them have no direct write policies. Why: no caller, agent or MCP client can bypass them.
+- Approval decisions (`decide_approval`) are never exposed as a tool. Why: only a person in the app may approve.
+- Numbers come from pure modules (`optimizer.ts`, `demand.ts`, `risk.ts`, `geo.ts`, `delivery.ts`); the LLM (`agents/llm.server.ts`) only explains results and has a deterministic fallback.
+- Agent workflows advance one checkpointed step per server call (`agents/workflow.server.ts`). Why: server requests are short-lived; steps must be retryable.
+- Vehicle positions are derived from delivery start time and route geometry (`delivery.ts`, mirrored by `public.delivery_progress`); nothing ticks in the background.
+- MCP tool files in `src/lib/mcp/tools/` are thin wrappers generated from the registry; use relative imports there. Ids use `z.guid()`, not `z.string().uuid()`, because seeded ids are not RFC UUIDs.
+- External services (Open-Meteo in `weather.ts`, OSRM in `routing.ts`) sit behind single adapter functions with a labelled fallback.
+- Chat model for agent summaries is Gemini (user's choice in the brief), via `@lovable.dev/ai-gateway`.
