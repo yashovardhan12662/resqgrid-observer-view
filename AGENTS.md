@@ -64,3 +64,5 @@ Common findings:
 - Delivery confirmation by a field recipient is bound to `user_roles.camp_id`; the UI mirrors it with `canConfirmFor` from `rolesOf`. Why: a recipient must not close deliveries for other camps.
 - `is_simulated` on orders, routes, closures and incidents marks seeded rows that `reset_simulation` keeps; screens derive the "Simulated" label for new orders and deliveries from the camp. Why: flagging new rows would stop the reset from removing them.
 - CI (`.github/workflows/checks.yml`) runs `bun run lint` and `bun run typecheck` on every push; keep both scripts passing with a frozen lockfile and no secrets. Why: CI has no access to the backend.
+- Settings change only through `public.update_settings` (manager-only, range-checked, audited); the table has no update grant. The auto-reserve limit has a database ceiling and `reserve_inventory` sums an unapproved order's reservations against it. Why: no one may raise or split their way past approval.
+- Reading your own `audit_logs` / `mcp_tool_logs` rows also requires `current_has_access()`. Why: removing access must cut off history at once.

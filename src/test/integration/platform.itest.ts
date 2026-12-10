@@ -112,6 +112,10 @@ suite("RESQGRID platform against the live backend", () => {
       expect(removed.error).toBeNull();
       const { data } = await memberDb.from("disasters").select("id");
       expect(data).toHaveLength(0);
+      const ownAudit = await memberDb.from("audit_logs").select("id");
+      expect(ownAudit.data ?? []).toHaveLength(0);
+      const ownToolLogs = await memberDb.from("mcp_tool_logs").select("id");
+      expect(ownToolLogs.data ?? []).toHaveLength(0);
       const { data: audit } = await managerDb.from("audit_logs").select("id").eq("action", "role.removed").eq("entity_id", config.memberId);
       expect(audit?.length).toBeGreaterThan(0);
       await setRole("observer");
@@ -135,6 +139,8 @@ suite("RESQGRID platform against the live backend", () => {
       expect(write.data ?? []).toHaveLength(0);
       const settings = await memberDb.from("settings").update({ auto_reserve_cost_limit: 999999 }).eq("id", true).select("id");
       expect(settings.data ?? []).toHaveLength(0);
+      const viaRpc = await memberDb.rpc("update_settings", { p_auto_reserve_cost_limit: 50000, p_sim_speed_factor: 30, p_min_essential_share: 0.5, p_planning_horizon_days: 1 });
+      expect(viaRpc.error?.message).toMatch(/Only an emergency manager/);
     });
 
     it("hides other people's details and activity from an observer", async () => {
@@ -292,6 +298,37 @@ suite("RESQGRID platform against the live backend", () => {
       const small = await run(manager, "reserve_inventory", { warehouse_id: SEED.warehouses[1], resource_id: SEED.water, quantity: 1, relief_order_id: bigId });
       expect(Number(small["reserved_quantity"])).toBe(1);
       expect(await refused(manager, "reserve_inventory", { warehouse_id: SEED.warehouses[1], resource_id: SEED.water, quantity: 0.0001, relief_order_id: SEED.camps[0] })).toMatch(/not found/i);
+    });
+
+    it("caps the auto-reserve limit and counts an unapproved order's reservations together", async () => {
+      const current = await managerDb.from("settings").select("*").single();
+      if (!current.data) throw new Error("Settings row is missing");
+      const saved = current.data;
+      const setLimit = (limit: number) => managerDb.rpc("update_settings", {
+        p_auto_reserve_cost_limit: limit,
+        p_sim_speed_factor: saved.sim_speed_factor,
+        p_min_essential_share: saved.min_essential_share,
+        p_planning_horizon_days: saved.planning_horizon_days,
+      });
+      const tooHigh = await setLimit(50001);
+      expect(tooHigh.error?.message).toMatch(/between 0 and 50000/);
+      const direct = await managerDb.from("settings").update({ auto_reserve_cost_limit: 999999 }).eq("id", true).select("id");
+      expect(direct.data ?? []).toHaveLength(0);
+      const stock = await managerDb.from("inventory").select("unit_price, product_id").eq("warehouse_id", SEED.warehouses[1]).eq("product_id", SEED.water).single();
+      const product = await managerDb.from("products").select("unit_cost").eq("id", SEED.water).single();
+      const unit = stock.data?.unit_price ?? product.data?.unit_cost ?? 0;
+      expect(unit).toBeGreaterThan(0);
+      const split = await ok(manager, "create_relief_order", { warehouse_id: SEED.warehouses[1], destination_camp_id: SEED.camps[2], items: [{ product_id: SEED.water, quantity: 2 }], delivery_priority: "low" });
+      const splitId = text(split["order_id"]);
+      try {
+        expect((await setLimit(unit * 1.5)).error).toBeNull();
+        await ok(manager, "reserve_inventory", { warehouse_id: SEED.warehouses[1], resource_id: SEED.water, quantity: 1, relief_order_id: splitId });
+        expect(await refused(manager, "reserve_inventory", { warehouse_id: SEED.warehouses[1], resource_id: SEED.water, quantity: 1, relief_order_id: splitId })).toMatch(/Approval required/);
+      } finally {
+        expect((await setLimit(saved.auto_reserve_cost_limit)).error).toBeNull();
+      }
+      const { data: audit } = await managerDb.from("audit_logs").select("id").eq("action", "settings.updated");
+      expect(audit?.length).toBeGreaterThan(0);
     });
 
     it("records stock movements and refuses to go below zero", async () => {

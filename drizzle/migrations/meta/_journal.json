@@ -43,6 +43,20 @@
       "when": 1796887842784,
       "tag": "0005_serialise_role_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796891558372,
+      "tag": "0006_cap_auto_reserve_limit_and_tie_logs_to_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796891604834,
+      "tag": "0007_count_unapproved_reservations_per_order",
+      "breakpoints": true
     }
   ]
 }

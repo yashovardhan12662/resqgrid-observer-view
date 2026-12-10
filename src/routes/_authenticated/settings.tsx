@@ -19,6 +19,7 @@ const ROLES = ["emergency_manager", "logistics_coordinator", "field_recipient", 
 type Role = (typeof ROLES)[number];
 const isRole = (v: string): v is Role => ROLES.some((r) => r === v);
 const REMOVE = "remove_access";
+const MAX_AUTO_RESERVE = 50000;
 
 function SettingsPage() {
   const { snapshot: s, isManager, user } = useOps();
@@ -33,15 +34,13 @@ function SettingsPage() {
   useEffect(() => setEndpoint(`${window.location.origin}/mcp`), []);
 
   async function save() {
-    const { error } = await supabase.from("settings").update({
-      auto_reserve_cost_limit: Math.max(0, Number(form.limit) || 0),
-      sim_speed_factor: Math.min(600, Math.max(1, Math.round(Number(form.speed) || 30))),
-      min_essential_share: Math.min(1, Math.max(0, (Number(form.share) || 0) / 100)),
-      planning_horizon_days: Math.min(30, Math.max(1, Math.round(Number(form.days) || 1))),
-      updated_at: new Date().toISOString(),
-    }).eq("id", true);
+    const { error } = await supabase.rpc("update_settings", {
+      p_auto_reserve_cost_limit: Math.min(MAX_AUTO_RESERVE, Math.max(0, Number(form.limit) || 0)),
+      p_sim_speed_factor: Math.min(600, Math.max(1, Math.round(Number(form.speed) || 30))),
+      p_min_essential_share: Math.min(1, Math.max(0, (Number(form.share) || 0) / 100)),
+      p_planning_horizon_days: Math.min(30, Math.max(1, Math.round(Number(form.days) || 1))),
+    });
     if (error) return void toast.error(friendlyError(error.message));
-    await supabase.from("audit_logs").insert({ actor_id: user.id, action: "settings.updated", entity_type: "settings", details: form });
     toast.success("Settings saved.");
     await queryClient.invalidateQueries({ queryKey: ["snapshot"] });
   }
@@ -77,7 +76,7 @@ function SettingsPage() {
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel title="Planning and approval rules" description={isManager ? "Changes apply to the next agent run." : "Only an emergency manager can change these."}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Auto-reserve limit (₹)" hint="Stock reservations above this value need an approved order."><Input disabled={!isManager} inputMode="numeric" value={form.limit} onChange={(e) => setForm({ ...form, limit: e.target.value })} /></Field>
+            <Field label="Auto-reserve limit (₹)" hint="Unapproved reservations for one order may not total more than this. Highest allowed: ₹50,000."><Input disabled={!isManager} inputMode="numeric" value={form.limit} onChange={(e) => setForm({ ...form, limit: e.target.value })} /></Field>
             <Field label="Minimum essential share (%)" hint="Each camp's guaranteed share of a scarce resource."><Input disabled={!isManager} inputMode="numeric" value={form.share} onChange={(e) => setForm({ ...form, share: e.target.value })} /></Field>
             <Field label="Planning horizon (days)" hint="Days of supply each agent run plans for."><Input disabled={!isManager} inputMode="numeric" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} /></Field>
             <Field label="Simulation speed (×)" hint="How much faster than real time simulated vehicles move."><Input disabled={!isManager} inputMode="numeric" value={form.speed} onChange={(e) => setForm({ ...form, speed: e.target.value })} /></Field>

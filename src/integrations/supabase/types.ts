@@ -1515,6 +1515,15 @@ export type Database = {
         }
         Returns: Json
       }
+      update_settings: {
+        Args: {
+          p_auto_reserve_cost_limit: number
+          p_min_essential_share: number
+          p_planning_horizon_days: number
+          p_sim_speed_factor: number
+        }
+        Returns: undefined
+      }
       write_audit: {
         Args: {
           p_action: string
