@@ -88,7 +88,7 @@ function SettingsPage() {
           </ul>
         </Panel>
       </div>
-      <Panel title="People and roles" description="New accounts start as observers. Only an emergency manager can change roles." className="mt-6">
+      <Panel title="People and roles" description="New accounts have no access until an emergency manager grants a role here." className="mt-6">
         <DataTable
           rows={s.profiles}
           rowKey={(p) => p.id}
@@ -96,10 +96,10 @@ function SettingsPage() {
           columns={[
             { header: "Person", cell: (p) => <div><p className="font-medium">{p.display_name ?? "–"}{p.id === user.id ? " (you)" : ""}</p><p className="text-xs text-muted-foreground">{p.email}</p></div> },
             { header: "Role", cell: (p) => {
-              const role = s.roles.find((r) => r.user_id === p.id)?.role ?? "observer";
+              const role = s.roles.find((r) => r.user_id === p.id)?.role ?? "";
               return isManager ? (
-                <div className="w-56"><NativeSelect ariaLabel={`Role for ${p.display_name ?? p.email ?? "user"}`} value={role} onChange={(v) => setRole(p.id, v)}>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</NativeSelect></div>
-              ) : (ROLE_LABEL[role] ?? role);
+                <div className="w-56"><NativeSelect ariaLabel={`Role for ${p.display_name ?? p.email ?? "user"}`} value={role} onChange={(v) => setRole(p.id, v)}>{role === "" ? <option value="" disabled>No access yet</option> : null}{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</NativeSelect></div>
+              ) : role === "" ? "No access yet" : (ROLE_LABEL[role] ?? role);
             } },
           ]}
         />

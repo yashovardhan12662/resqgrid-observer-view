@@ -67,7 +67,7 @@ function AuthPage() {
         </Link>
         <h1 className="mt-8 text-xl font-semibold tracking-tight">Sign in to the command centre</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          New accounts start as read-only observers. An emergency manager grants operational roles.
+          New accounts have no access until an emergency manager grants a role.
         </p>
         <div className="mt-6 grid gap-3">
           <Button

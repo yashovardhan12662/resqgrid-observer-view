@@ -1429,6 +1429,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      current_has_access: { Args: Record<PropertyKey, never>; Returns: boolean }
       decide_approval: {
         Args: { p_approval_id: string; p_approve: boolean; p_note?: string }
         Returns: Json

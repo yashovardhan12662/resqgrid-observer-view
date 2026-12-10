@@ -4,7 +4,7 @@ Built on TanStack Start + Lovable Cloud (the brief's Python/FastAPI/LangGraph/OR
 
 ## Done
 - [x] Database schema, guarded operations (approval, stock, dispatch, confirmation), simulated Hyderabad scenario, scenario reset
-- [x] Google + Lovable sign-in; first account becomes emergency manager, others observers
+- [x] Google + Lovable sign-in; first account becomes emergency manager, others wait for a manager to grant a role
 - [x] 30 shared tools (the 28 from the brief + read_resource + get_prompt), each call logged
 - [x] MCP server at /mcp with OAuth and a consent page (manifest extracted; needs publish to be reachable)
 - [x] Seven-agent checkpointed workflow with approval pause, Gemini-written summaries, rule-based fallback

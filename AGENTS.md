@@ -57,3 +57,4 @@ Common findings:
 - MCP tool files in `src/lib/mcp/tools/` are thin wrappers generated from the registry; use relative imports there. Ids use `z.guid()`, not `z.string().uuid()`, because seeded ids are not RFC UUIDs.
 - External services (Open-Meteo in `weather.ts`, OSRM in `routing.ts`) sit behind single adapter functions with a labelled fallback.
 - Chat model for agent summaries is Gemini (user's choice in the brief), via `@lovable.dev/ai-gateway`.
+- Read policies use `current_has_access()` (any granted role); logs, profiles and role rows use `current_can_operate()` or the caller's own row. Sign-up grants no role except to the first account. Why: signing up alone must not expose operational data.

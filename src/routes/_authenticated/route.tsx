@@ -1,8 +1,9 @@
 import { createFileRoute, Outlet, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 import { AppShell } from "@/components/resq/AppShell";
+import { AwaitingAccess } from "@/components/resq/AwaitingAccess";
 import { RouteError } from "@/components/resq/ui";
 import { supabase } from "@/integrations/supabase/client";
-import { snapshotQuery } from "@/lib/resq/data";
+import { rolesOf, snapshotQuery, useSnapshot } from "@/lib/resq/data";
 
 export const Route = createFileRoute("/_authenticated")({
   // The session lives in the browser, so the gate runs there.
@@ -21,6 +22,9 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   const { user } = Route.useRouteContext();
+  const snapshot = useSnapshot();
+  // Reading is enforced by the database; this only replaces empty pages with an explanation.
+  if (rolesOf(snapshot, user.id).roles.length === 0) return <AwaitingAccess email={user.email} />;
   return (
     <AppShell user={user}>
       <Outlet />
