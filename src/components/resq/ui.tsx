@@ -91,16 +91,16 @@ export function DataTable<T>({ rows, columns, rowKey, empty }: { rows: readonly 
       <table className="w-full min-w-max text-sm">
         <thead>
           <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-muted-foreground">
-            {columns.map((c) => (
-              <th key={c.header} className={cn("px-4 py-2 font-medium", c.align === "right" && "text-right")}>{c.header}</th>
+            {columns.map((c, i) => (
+              <th key={`${c.header}-${i}`} className={cn("px-4 py-2 font-medium", c.align === "right" && "text-right")}>{c.header}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={rowKey(row)} className="border-b border-border/60 last:border-0 hover:bg-muted/40">
-              {columns.map((c) => (
-                <td key={c.header} className={cn("px-4 py-2 align-middle", c.align === "right" && "text-right font-mono tabular-nums")}>{c.cell(row)}</td>
+              {columns.map((c, i) => (
+                <td key={`${c.header}-${i}`} className={cn("px-4 py-2 align-middle", c.align === "right" && "text-right font-mono tabular-nums")}>{c.cell(row)}</td>
               ))}
             </tr>
           ))}
