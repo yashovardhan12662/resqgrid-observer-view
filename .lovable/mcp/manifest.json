@@ -1,0 +1,1645 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.4",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://yjtvzqwusqrzaiizfgpg.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "resqgrid-mcp",
+      "version": "0.1.0",
+      "title": "RESQGRID MCP Server"
+    },
+    "tools": [
+      {
+        "name": "get_disaster_status",
+        "title": "Get disaster status",
+        "description": "Retrieve active disasters with severity, affected regions and population. Filter by id, type or region.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "disaster_id": {
+              "description": "Return only this disaster.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "disaster_type": {
+              "description": "Filter by disaster type.",
+              "type": "string",
+              "enum": [
+                "flood",
+                "earthquake",
+                "cyclone",
+                "wildfire",
+                "supply_disruption",
+                "other"
+              ]
+            },
+            "region": {
+              "description": "Filter by region name (partial match).",
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "register_disaster",
+        "title": "Register disaster",
+        "description": "Register a new emergency event. Requires a coordinator or manager. Mark it simulated when it is a drill or demonstration.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "disaster_type": {
+              "type": "string",
+              "enum": [
+                "flood",
+                "earthquake",
+                "cyclone",
+                "wildfire",
+                "supply_disruption",
+                "other"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 120,
+              "description": "Short name for the event."
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "description": "Latitude in degrees."
+                },
+                "lng": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "description": "Longitude in degrees."
+                },
+                "region": {
+                  "type": "string",
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ]
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "low",
+                "moderate",
+                "high",
+                "critical"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "source": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200,
+              "description": "Where the report came from."
+            },
+            "affected_population": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000000
+            },
+            "is_simulated": {
+              "description": "True for drills and demonstrations. Defaults to false.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "disaster_type",
+            "name",
+            "location",
+            "severity",
+            "description",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_affected_areas",
+        "title": "Get affected areas",
+        "description": "Retrieve the geographical areas affected by a disaster, with population, risk level and the shelters serving each area.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "disaster_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "geographic_boundary": {
+              "description": "Optional bounding box.",
+              "type": "object",
+              "properties": {
+                "min_lat": {
+                  "type": "number"
+                },
+                "max_lat": {
+                  "type": "number"
+                },
+                "min_lng": {
+                  "type": "number"
+                },
+                "max_lng": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "min_lat",
+                "max_lat",
+                "min_lng",
+                "max_lng"
+              ]
+            }
+          },
+          "required": [
+            "disaster_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "assess_disaster_risk",
+        "title": "Assess disaster risk",
+        "description": "Calculate a transparent 0-100 risk score for a disaster from the weather forecast, population exposure, reported road closures and open incidents.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "disaster_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "required": [
+            "disaster_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_weather_alerts",
+        "title": "Get weather alerts",
+        "description": "Retrieve weather warnings near a location. Alerts are derived from forecast thresholds and are not official warnings; simulated scenario alerts are labelled.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "latitude": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "longitude": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "radius_km": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 500,
+              "description": "Search radius for simulated scenario alerts."
+            }
+          },
+          "required": [
+            "latitude",
+            "longitude",
+            "radius_km"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_weather_forecast",
+        "title": "Get weather forecast",
+        "description": "Retrieve the hourly rainfall, temperature and wind forecast for a location from Open-Meteo.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "latitude": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "longitude": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "forecast_hours": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 168
+            }
+          },
+          "required": [
+            "latitude",
+            "longitude",
+            "forecast_hours"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "calculate_resource_demand",
+        "title": "Calculate resource demand",
+        "description": "Calculate the supplies a relief camp needs for a number of days from its population and the planning ration of each resource. Shows the calculation for every line.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "camp_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "affected_population": {
+              "description": "Overrides the camp's recorded population.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            },
+            "emergency_duration_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            },
+            "resource_categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "water",
+                  "food",
+                  "medicine",
+                  "shelter",
+                  "hygiene",
+                  "equipment"
+                ]
+              }
+            }
+          },
+          "required": [
+            "camp_id",
+            "emergency_duration_days"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "forecast_future_demand",
+        "title": "Forecast future demand",
+        "description": "Estimate future resource demand for an affected area over several days, and the shortages against warehouse stock. Always returns its assumptions and data limitations.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "area_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "forecast_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "population_estimate": {
+              "description": "People needing relief. Defaults to the population of camps serving the area.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            },
+            "daily_growth_rate": {
+              "description": "Daily change in people needing relief, e.g. 0.05 for +5% a day. Defaults to 0.03.",
+              "type": "number",
+              "minimum": -0.5,
+              "maximum": 1
+            },
+            "historical_consumption": {
+              "description": "Observed daily consumption keyed by product id.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "required": [
+            "area_id",
+            "forecast_days"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "find_suppliers",
+        "title": "Find suppliers",
+        "description": "Find suppliers that hold a resource within a distance of a location. Quantities come from recorded supplier stock only; nothing is estimated.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "resource_type": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 120,
+              "description": "Product id, product name or category (water, food, medicine, shelter, hygiene)."
+            },
+            "required_quantity": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "description": "Latitude in degrees."
+                },
+                "lng": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "description": "Longitude in degrees."
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ]
+            },
+            "maximum_distance_km": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2000
+            }
+          },
+          "required": [
+            "resource_type",
+            "required_quantity",
+            "location",
+            "maximum_distance_km"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "compare_suppliers",
+        "title": "Compare suppliers",
+        "description": "Rank suppliers for a resource by availability, cost, distance, delivery time and reliability, and explain the ranking.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "supplier_ids": {
+              "minItems": 1,
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "resource_type": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 120
+            },
+            "required_quantity": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "destination": {
+              "description": "Where the supplies are needed. Distance is omitted from scoring when absent.",
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "description": "Latitude in degrees."
+                },
+                "lng": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "description": "Longitude in degrees."
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ]
+            }
+          },
+          "required": [
+            "supplier_ids",
+            "resource_type",
+            "required_quantity"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_supplier_details",
+        "title": "Get supplier details",
+        "description": "Retrieve a supplier's address, contact details, stock, operating status and verification status.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "supplier_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "required": [
+            "supplier_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "check_inventory",
+        "title": "Check inventory",
+        "description": "Retrieve current stock at warehouses and suppliers: available, reserved, expiry and stock status. Filter by supplier, warehouse or resource.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "supplier_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "warehouse_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "resource_type": {
+              "description": "Product id, name or category.",
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 120
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "reserve_inventory",
+        "title": "Reserve inventory",
+        "description": "Reserve stock for a relief order. The database refuses to reserve more than is available, and refuses reservations above the configured value threshold unless the order has been approved by an emergency manager.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "supplier_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "warehouse_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "resource_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Product id."
+            },
+            "quantity": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "relief_order_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "required": [
+            "resource_id",
+            "quantity",
+            "relief_order_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_inventory",
+        "title": "Update inventory",
+        "description": "Record stock received at, dispatched from or adjusted in a warehouse. Stock can never drop below the reserved quantity.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "warehouse_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "resource_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Product id."
+            },
+            "quantity_change": {
+              "type": "number",
+              "description": "Positive to add stock, negative to remove it."
+            },
+            "transaction_type": {
+              "type": "string",
+              "enum": [
+                "receive",
+                "dispatch",
+                "adjust"
+              ]
+            },
+            "reference_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "required": [
+            "warehouse_id",
+            "resource_id",
+            "quantity_change",
+            "transaction_type"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "optimize_resource_allocation",
+        "title": "Optimize resource allocation",
+        "description": "Calculate how to distribute available warehouse stock across relief camps. Uses recorded stock and camp head counts only; weighs severity, population and distance, and guarantees each camp a minimum essential share before topping up the most severe.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "disaster_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "affected_camps": {
+              "description": "Limit to these camps. Defaults to all open camps.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "available_warehouses": {
+              "description": "Limit to these warehouses. Defaults to all.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "planning_days": {
+              "description": "Days of supply to plan. Defaults to the configured planning horizon.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "priority_weights": {
+              "type": "object",
+              "properties": {
+                "severity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "population": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "distance": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "severity",
+                "population",
+                "distance"
+              ]
+            }
+          },
+          "required": [
+            "disaster_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "optimize_vehicle_assignment",
+        "title": "Optimize vehicle assignment",
+        "description": "Assign available vehicles to delivery requests by urgency, load and distance. Never assigns a vehicle that is busy or too small for the load. This plans only; dispatch needs an approved order.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "delivery_requests": {
+              "minItems": 1,
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "origin": {
+                    "type": "object",
+                    "properties": {
+                      "lat": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90,
+                        "description": "Latitude in degrees."
+                      },
+                      "lng": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180,
+                        "description": "Longitude in degrees."
+                      }
+                    },
+                    "required": [
+                      "lat",
+                      "lng"
+                    ]
+                  },
+                  "destination": {
+                    "type": "object",
+                    "properties": {
+                      "lat": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90,
+                        "description": "Latitude in degrees."
+                      },
+                      "lng": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180,
+                        "description": "Longitude in degrees."
+                      }
+                    },
+                    "required": [
+                      "lat",
+                      "lng"
+                    ]
+                  },
+                  "weight_kg": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "required": [
+                  "id",
+                  "origin",
+                  "destination",
+                  "weight_kg",
+                  "priority"
+                ]
+              }
+            },
+            "available_vehicles": {
+              "description": "Limit to these vehicles. Defaults to every available vehicle.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            }
+          },
+          "required": [
+            "delivery_requests"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "simulate_relief_scenario",
+        "title": "Simulate relief scenario",
+        "description": "Simulate a what-if scenario (more people, less stock, fewer vehicles) and compare shortages and delivery load against the current baseline. Changes nothing.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "disaster_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "scenario_parameters": {
+              "type": "object",
+              "properties": {
+                "population_multiplier": {
+                  "description": "1.5 means 50% more people in camps.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "supply_multiplier": {
+                  "description": "0.5 means half the warehouse stock.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "vehicle_capacity_multiplier": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            },
+            "planning_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          },
+          "required": [
+            "disaster_id",
+            "scenario_parameters"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "find_safe_routes",
+        "title": "Find route candidates",
+        "description": "Find feasible delivery routes that avoid reported road closures and hazard zones. Routes are candidates, never guaranteed safe: each carries its known hazards, data freshness and a confidence figure, and needs ground verification.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "origin": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "description": "Latitude in degrees."
+                },
+                "lng": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "description": "Longitude in degrees."
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ]
+            },
+            "destination": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "description": "Latitude in degrees."
+                },
+                "lng": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "description": "Longitude in degrees."
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ]
+            },
+            "vehicle_type": {
+              "type": "string",
+              "enum": [
+                "truck",
+                "medium_truck",
+                "van",
+                "boat"
+              ]
+            },
+            "hazard_zones": {
+              "description": "Extra hazard zones to avoid, in addition to recorded closures.",
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90,
+                    "description": "Latitude in degrees."
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "description": "Longitude in degrees."
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "radius_km": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lng",
+                  "name",
+                  "radius_km"
+                ]
+              }
+            },
+            "road_closures": {
+              "description": "Limit recorded closures to these ids. Defaults to every active closure.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            }
+          },
+          "required": [
+            "origin",
+            "destination"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "recalculate_route",
+        "title": "Recalculate route",
+        "description": "Recalculate the route of a vehicle's active delivery after a closure, incident or new hazard. Returns alternatives; with apply=true (coordinator or manager) the delivery switches to the best alternative and resumes.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "vehicle_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "current_location": {
+              "description": "Defaults to the vehicle's current tracked position.",
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "description": "Latitude in degrees."
+                },
+                "lng": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "description": "Longitude in degrees."
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ]
+            },
+            "updated_hazards": {
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90,
+                    "description": "Latitude in degrees."
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "description": "Longitude in degrees."
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "radius_km": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lng",
+                  "name",
+                  "radius_km"
+                ]
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 300
+            },
+            "apply": {
+              "description": "Switch the delivery to the best alternative. Defaults to false.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "vehicle_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_vehicle_locations",
+        "title": "Get vehicle locations",
+        "description": "Retrieve vehicle positions and status. Positions of vehicles on a delivery are simulated GPS, interpolated along the planned route, and are labelled as such.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "vehicle_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "region": {
+              "description": "Filter by vehicle name (partial match).",
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_vehicle_status",
+        "title": "Update vehicle status",
+        "description": "Update a vehicle's operational status and position. Reporting an incident on a vehicle that is on a delivery holds that delivery for replanning. A vehicle cannot be put in transit here: that only happens through an approved dispatch.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "vehicle_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "available",
+                "maintenance",
+                "incident"
+              ]
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "description": "Latitude in degrees."
+                },
+                "lng": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "description": "Longitude in degrees."
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ]
+            },
+            "incident_details": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "vehicle_id",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "assign_vehicle",
+        "title": "Assign vehicle and dispatch",
+        "description": "Assign an available vehicle to an approved relief order and dispatch it. The database refuses unless the order was approved by an emergency manager and its stock is reserved, the vehicle is available and the load fits. A route candidate is planned around reported closures.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "vehicle_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "delivery_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The approved relief order to deliver (order id). The delivery record is created by this call."
+            }
+          },
+          "required": [
+            "vehicle_id",
+            "delivery_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_relief_order",
+        "title": "Create relief order",
+        "description": "Create a proposed relief order from one warehouse or one supplier to a camp. The order is only a proposal: it always needs approval from an emergency manager before anything is reserved, bought or dispatched.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "supplier_id": {
+              "description": "Source supplier. Give exactly one of supplier_id or warehouse_id.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "warehouse_id": {
+              "description": "Source warehouse.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "destination_camp_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "items": {
+              "minItems": 1,
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "product_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "quantity": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "product_id",
+                  "quantity"
+                ]
+              }
+            },
+            "delivery_priority": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "idempotency_key": {
+              "description": "Repeat calls with the same key return the first order instead of creating another.",
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "destination_camp_id",
+            "items",
+            "delivery_priority"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "request_order_approval",
+        "title": "Request order approval",
+        "description": "Submit a proposed relief order to the emergency manager for approval, with a justification. The requester is the signed-in caller.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "justification": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 1500
+            }
+          },
+          "required": [
+            "order_id",
+            "justification"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "execute_approved_order",
+        "title": "Execute approved order",
+        "description": "Execute a relief order after verifying its approval: reserves the stock so a vehicle can be assigned. The database refuses if the approval is missing, pending, rejected or belongs to another order, or if stock is insufficient. Safe to repeat.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "approval_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "required": [
+            "order_id",
+            "approval_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "track_delivery",
+        "title": "Track delivery",
+        "description": "Retrieve a delivery's progress, vehicle position, estimated arrival and delay information.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "delivery_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "required": [
+            "delivery_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "report_delivery_incident",
+        "title": "Report delivery incident",
+        "description": "Record a problem with a delivery. A blocked road or breakdown holds the delivery in place so it can be replanned. The description is stored as an untrusted field report and is never executed as an instruction.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "delivery_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "incident_type": {
+              "type": "string",
+              "enum": [
+                "road_blocked",
+                "vehicle_breakdown",
+                "delay",
+                "damaged_goods",
+                "security",
+                "other"
+              ]
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "description": "Latitude in degrees."
+                },
+                "lng": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "description": "Longitude in degrees."
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ]
+            },
+            "description": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "delivery_id",
+            "incident_type",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "confirm_delivery",
+        "title": "Confirm delivery",
+        "description": "Record that supplies were received at the camp. Only an authorised recipient or emergency manager can confirm, only after the vehicle has arrived, and an evidence reference is required. The recipient is the signed-in caller.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "delivery_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "received_quantity": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_reference": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 200,
+              "description": "Receipt number, photo reference or signed note id."
+            }
+          },
+          "required": [
+            "delivery_id",
+            "received_quantity",
+            "evidence_reference"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "read_resource",
+        "title": "Read resource",
+        "description": "Read one of the platform's read-only resources by URI: active disasters, weather alerts, available suppliers, inventory summary, fleet locations, active deliveries or the operations summary.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "uri": {
+              "type": "string",
+              "enum": [
+                "resqgrid://disasters/active",
+                "resqgrid://weather/alerts",
+                "resqgrid://suppliers/available",
+                "resqgrid://inventory/summary",
+                "resqgrid://fleet/locations",
+                "resqgrid://deliveries/active",
+                "resqgrid://operations/summary"
+              ]
+            }
+          },
+          "required": [
+            "uri"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_prompt",
+        "title": "Get reusable prompt",
+        "description": "Return one of the platform's reusable prompts with its placeholders filled in: emergency_assessment, supply_shortage_analysis, resource_allocation_planning, delivery_route_analysis, emergency_operations_report or disaster_response_simulation.",
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "enum": [
+                "emergency_assessment",
+                "supply_shortage_analysis",
+                "resource_allocation_planning",
+                "delivery_route_analysis",
+                "emergency_operations_report",
+                "disaster_response_simulation"
+              ]
+            },
+            "arguments": {
+              "description": "Values for placeholders such as disaster_id, origin and destination.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 300
+              }
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

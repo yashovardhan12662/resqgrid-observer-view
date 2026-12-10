@@ -272,6 +272,10 @@ export function buildOrders(
   return orders;
 }
 
+function scale(rec: Readonly<Record<string, number>>, m: number): Record<string, number> {
+  return Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, Math.round(v * m)]));
+}
+
 export interface ScenarioParameters {
   population_multiplier?: number;
   supply_multiplier?: number;
@@ -289,8 +293,6 @@ export function simulateScenario(
   const popMul = params.population_multiplier ?? 1;
   const supMul = params.supply_multiplier ?? 1;
   const capMul = params.vehicle_capacity_multiplier ?? 1;
-  const scale = (rec: Readonly<Record<string, number>>, m: number) =>
-    Object.fromEntries(Object.entries(rec).map(([k, v]) => [k, Math.round(v * m)]));
   const run = (pm: number, sm: number, cm: number) => {
     const result = optimizeAllocation(
       camps.map((c) => ({ ...c, population: Math.round(c.population * pm), demand: scale(c.demand, pm) })),

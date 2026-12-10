@@ -174,7 +174,7 @@ export const recalculateRoute = tool({
         p_reason: input.reason,
         p_origin_lat: origin[0],
         p_origin_lng: origin[1],
-        p_added_delay_min: Math.max(5, Math.round(best.estimated_duration_min - previous * (1 - Number(delivery.progress_base)))),
+        p_added_delay_min: Math.max(5, Math.round(best.estimated_duration_min - previous * (1 - delivery.progress_base))),
       }));
       applied = true;
     }

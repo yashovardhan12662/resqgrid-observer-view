@@ -38,8 +38,8 @@ export function calculateDemand(
   return products
     .filter((p) => !categories || categories.length === 0 || categories.includes(p.category))
     .map((p) => {
-      const daily = Number(p.per_person_per_day);
-      const once = Number(p.per_person_once);
+      const daily = p.per_person_per_day;
+      const once = p.per_person_once;
       const quantity = Math.ceil(people * daily * duration + people * once);
       const parts: string[] = [];
       if (daily > 0) parts.push(`${people} people x ${daily} ${p.unit}/person/day x ${duration} day(s)`);
@@ -89,7 +89,7 @@ export function forecastDemand(input: ForecastInput): ForecastResult {
     const stock = input.available?.[p.id];
     for (let day = 0; day < days; day += 1) {
       const people = input.population * (1 + input.dailyGrowthRate) ** day;
-      const ration = people * Number(p.per_person_per_day) + (day === 0 ? people * Number(p.per_person_once) : 0);
+      const ration = people * p.per_person_per_day + (day === 0 ? people * p.per_person_once : 0);
       const observed = input.historicalDailyConsumption?.[p.id];
       // With history, blend the planning ration with observed use, scaled by population change.
       const value = observed === undefined ? ration : 0.5 * ration + 0.5 * observed * (1 + input.dailyGrowthRate) ** day;

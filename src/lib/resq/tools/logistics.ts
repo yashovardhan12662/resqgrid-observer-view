@@ -165,7 +165,7 @@ export const trackDelivery = tool({
     const progress = deliveryProgress(d, now);
     const phase = deliveryPhase(d, now);
     const pos = deliveryPosition(d, d.routes?.geometry, now);
-    const remainingMin = d.routes ? Math.round(Number(d.routes.duration_min) * (1 - progress)) : null;
+    const remainingMin = d.routes ? Math.round(d.routes.duration_min * (1 - progress)) : null;
     return {
       delivery_id: d.id,
       delivery_status: phase === "arrived" ? "arrived_awaiting_confirmation" : phase,

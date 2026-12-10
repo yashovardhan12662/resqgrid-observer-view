@@ -10,10 +10,10 @@ export interface DeliveryMotion {
 /** Fraction of the route covered at `nowMs`. Mirrors public.delivery_progress in the database. */
 export function deliveryProgress(d: DeliveryMotion, nowMs: number): number {
   if (d.status === "delivered") return 1;
-  const base = Number(d.progress_base);
+  const base = d.progress_base;
   if (!d.progress_started_at) return clamp01(base);
   const elapsed = (nowMs - new Date(d.progress_started_at).getTime()) / 1000;
-  return clamp01(base + elapsed / Math.max(Number(d.sim_duration_s), 1));
+  return clamp01(base + elapsed / Math.max(d.sim_duration_s, 1));
 }
 
 export type DeliveryPhase = "in_transit" | "blocked" | "arrived" | "delivered" | "failed";
