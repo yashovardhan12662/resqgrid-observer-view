@@ -58,3 +58,5 @@ Common findings:
 - External services (Open-Meteo in `weather.ts`, OSRM in `routing.ts`) sit behind single adapter functions with a labelled fallback.
 - Chat model for agent summaries is Gemini (user's choice in the brief), via `@lovable.dev/ai-gateway`.
 - Read policies use `current_has_access()` (any granted role); logs, profiles and role rows use `current_can_operate()` or the caller's own row. Sign-up grants no role except to the first account. Why: signing up alone must not expose operational data.
+- The emergency every screen works on comes from `pickCurrentDisaster` (`src/lib/resq/current.ts`). Why: registering another emergency must not pull the command centre away from the one with camps.
+- Tests that need the live backend are `*.itest.ts` under `src/test/integration/`, run by `bun run test:integration` with its own config; `bun run test` stays offline. Why: they need signed-in accounts and change scenario data.

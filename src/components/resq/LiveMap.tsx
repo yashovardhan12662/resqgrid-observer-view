@@ -1,3 +1,4 @@
+import { pickCurrentDisaster } from "@/lib/resq/current";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useMemo, useState } from "react";
@@ -40,7 +41,7 @@ export default function LiveMap({ snapshot, disasterId, extraRoutes = [], height
   const [visible, setVisible] = useState<Record<LayerKey, boolean>>({ disasters: true, areas: true, camps: true, hospitals: true, warehouses: true, suppliers: true, vehicles: true, closures: true, routes: true });
   const icons = useMemo(() => Object.fromEntries(LAYERS.map(([key, , color, letter]) => [key, icon(letter, color)])), []);
   const disasters = snapshot.disasters.filter((d) => d.status !== "closed" && (!disasterId || d.id === disasterId));
-  const focus = disasters[0];
+  const focus = pickCurrentDisaster(disasters, snapshot.camps);
   const center: LatLng = focus ? [focus.lat, focus.lng] : [17.385, 78.4867];
   const inScope = <T extends { disaster_id: string | null }>(rows: T[]) => rows.filter((r) => !disasterId || r.disaster_id === disasterId);
   const active = snapshot.deliveries.filter((d) => d.status === "in_transit" || d.status === "blocked");

@@ -1,3 +1,4 @@
+import { pickCurrentDisaster } from "@/lib/resq/current";
 import { describe, expect, it } from "vitest";
 import { calculateDemand, forecastDemand } from "@/lib/resq/demand";
 import { deliveryPhase, deliveryProgress } from "@/lib/resq/delivery";
@@ -106,5 +107,22 @@ describe("risk assessment", () => {
     const without = assessRisk({ ...base, rainfall24hMm: null });
     expect(without.confidence).toBeLessThan(withWeather.confidence);
     expect(withWeather.risk_score).toBeGreaterThanOrEqual(50);
+  });
+});
+
+describe("current emergency", () => {
+  const flood = { id: "flood", status: "active", severity: "high", affected_population: 41500, created_at: "2026-01-01T00:00:00Z" };
+  const camps = [{ disaster_id: "flood", status: "open" }];
+
+  it("keeps working on the emergency that has relief camps when another is registered", () => {
+    const drill = { id: "drill", status: "active", severity: "critical", affected_population: 90000, created_at: "2026-02-01T00:00:00Z" };
+    expect(pickCurrentDisaster([drill, flood], camps)?.id).toBe("flood");
+  });
+
+  it("prefers the more severe emergency when both have camps, and skips closed ones", () => {
+    const quake = { id: "quake", status: "active", severity: "critical", affected_population: 100, created_at: "2026-02-01T00:00:00Z" };
+    const closed = { id: "old", status: "closed", severity: "critical", affected_population: 999999, created_at: "2025-01-01T00:00:00Z" };
+    const all = [...camps, { disaster_id: "quake", status: "open" }, { disaster_id: "old", status: "open" }];
+    expect(pickCurrentDisaster([flood, closed, quake], all)?.id).toBe("quake");
   });
 });

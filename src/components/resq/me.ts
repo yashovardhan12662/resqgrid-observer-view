@@ -1,4 +1,5 @@
 import { getRouteApi } from "@tanstack/react-router";
+import { pickCurrentDisaster } from "@/lib/resq/current";
 import { rolesOf, useSnapshot } from "@/lib/resq/data";
 
 const layout = getRouteApi("/_authenticated");
@@ -7,6 +8,6 @@ const layout = getRouteApi("/_authenticated");
 export function useOps() {
   const { user } = layout.useRouteContext();
   const snapshot = useSnapshot();
-  const disaster = snapshot.disasters.find((d) => d.status !== "closed") ?? snapshot.disasters[0];
+  const disaster = pickCurrentDisaster(snapshot.disasters, snapshot.camps);
   return { user, snapshot, disaster, ...rolesOf(snapshot, user.id) };
 }
