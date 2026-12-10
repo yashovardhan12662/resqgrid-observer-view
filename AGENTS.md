@@ -57,7 +57,7 @@ Common findings:
 - MCP tool files in `src/lib/mcp/tools/` are thin wrappers generated from the registry; use relative imports there. Ids use `z.guid()`, not `z.string().uuid()`, because seeded ids are not RFC UUIDs.
 - External services (Open-Meteo in `weather.ts`, OSRM in `routing.ts`) sit behind single adapter functions with a labelled fallback.
 - Chat model for agent summaries is Gemini (user's choice in the brief), via `@lovable.dev/ai-gateway`.
-- Read policies use `current_has_access()` (any granted role); logs, profiles and role rows use `current_can_operate()` or the caller's own row. Sign-up grants no role except to the first account. Why: signing up alone must not expose operational data.
+- Read policies use `current_has_access()` (any granted role); logs, profiles and role rows use `current_can_operate()` or the caller's own row. Sign-up grants no role; `handle_new_user` grants emergency manager only to a verified email listed in `manager_invites` (no policies, no grants, single use). Why: signing up alone must not expose operational data.
 - The emergency every screen works on comes from `pickCurrentDisaster` (`src/lib/resq/current.ts`). Why: registering another emergency must not pull the command centre away from the one with camps.
 - Tests that need the live backend are `*.itest.ts` under `src/test/integration/`, run by `bun run test:integration` with its own config; `bun run test` stays offline. Why: they need signed-in accounts and change scenario data.
 - `has_role` answers only for the caller (`_user_id = auth.uid()`); never use it to look up another account. Why: role rows are private to their owner and operators.

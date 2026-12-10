@@ -71,9 +71,15 @@ suite("RESQGRID platform against the live backend", () => {
   });
 
   describe("authentication and authorisation", () => {
-    it("gives the first account the emergency manager role", async () => {
-      const { data } = await managerDb.from("user_roles").select("role").eq("user_id", manager.userId);
-      expect(data?.map((r) => r.role)).toEqual(["emergency_manager"]);
+    it("grants nothing on sign-up and keeps the list of named managers out of reach", async () => {
+      const { data } = await memberDb.from("user_roles").select("role").eq("user_id", config.memberId);
+      expect(data ?? []).toHaveLength(0);
+      for (const db of [memberDb, managerDb, signedOutClient()]) {
+        const read = await db.from("manager_invites").select("email");
+        expect(read.data ?? []).toHaveLength(0);
+        const write = await db.from("manager_invites").insert({ email: "integration-test@example.com" }).select("email");
+        expect(write.error).not.toBeNull();
+      }
     });
 
     it("shows nothing to a signed-out caller", async () => {

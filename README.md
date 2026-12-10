@@ -40,7 +40,7 @@ The original brief asked for Python, FastAPI, LangGraph, OR-Tools, Redis and Doc
 | Field recipient | Confirm deliveries for their assigned camp |
 | Observer | Read only |
 
-The first account becomes emergency manager. Every later account has no access until a manager grants a role in Settings, and a manager can remove access again.
+Signing up grants no role. An account becomes emergency manager only when its verified email was named by the project owner beforehand (`manager_invites`, not reachable from the app). Every other account has no access until a manager grants a role in Settings, and a manager can remove access again.
 
 ## Checks
 

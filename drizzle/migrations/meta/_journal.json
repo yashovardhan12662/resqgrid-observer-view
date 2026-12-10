@@ -57,6 +57,13 @@
       "when": 1796891604834,
       "tag": "0007_count_unapproved_reservations_per_order",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796892607568,
+      "tag": "0008_manager_role_by_named_email_only",
+      "breakpoints": true
     }
   ]
 }

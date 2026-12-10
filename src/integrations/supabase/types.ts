@@ -618,6 +618,22 @@ export type Database = {
           },
         ]
       }
+      manager_invites: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
       mcp_tool_logs: {
         Row: {
           actor_id: string | null
